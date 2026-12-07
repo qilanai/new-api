@@ -71,6 +71,7 @@ func TestChatKeyOwnershipAndRestrictions(t *testing.T) {
 func TestStudioAndChatRelayBilling(t *testing.T) {
 	for _, tc := range []struct{ name, app, group string }{
 		{"Studio default group", "studio", "default"},
+		{"Sites default group", "sites", "default"},
 		{"Chat marketplace group", "chat", "vip"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

@@ -209,14 +209,14 @@ B 类改动每触碰一个上游文件（`ext/`、`web/src/features/ext-*`、`we
 | `.env.example` | 登记素材库 OSS 与容量设置 | 部署配置 | 2026-10-30 素材库 | 素材库移除时删除 |
 | `main.go` | 资源初始化后调用 ext.Init 并处理错误 | 统一扩展初始化入口 | 2026-10-14 原生应用 | 长期保留 |
 | `router/main.go` | 注册 ext 应用接口，复用主站鉴权与用户模型查询 | 同源应用接口入口 | 2026-10-14 原生应用 | 长期保留 |
-| `web/src/routes/_authenticated/apps/` | 新增应用中心、AI 对话（LobeHub）和 Studio 文件路由 | 用户明确指定 /apps 路径；继承主站认证守卫 | 2026-10-14 原生应用 | 长期保留 |
-| `web/src/routeTree.gen.ts` | 路由插件生成应用中心、AI 对话与 Studio 路由 | 文件路由自动产物，禁止手改 | 2026-10-14 原生应用 | 随扩展路由生成 |
+| `web/src/routes/_authenticated/apps/` | 新增应用中心、AI 对话（LobeHub）、Studio 与建站（Sites）文件路由 | 用户明确指定 /apps 路径；继承主站认证守卫 | 2026-10-14 原生应用 | 长期保留 |
+| `web/src/routeTree.gen.ts` | 路由插件生成应用中心、AI 对话、Studio 与建站路由 | 文件路由自动产物，禁止手改 | 2026-10-14 原生应用 | 随扩展路由生成 |
 | `web/src/hooks/use-sidebar-data.ts` | 聊天分组导航项由 `ext-apps/navigation` 提供（统一 AI应用入口），移除旧游乐场与旧聊天菜单 | 在主导航统一承接应用中心与内嵌 LobeHub | 2026-10-14 原生应用 | 上游提供独立导航注册点时迁出 |
 | `web/src/components/layout/types.ts` | NavLink 增加可选 newTab 配置 | 独立工作台从主站新页签打开 | 2026-10-23 AI应用入口 | 上游支持新页签导航时迁出 |
 | `web/src/components/layout/components/nav-group.tsx` | newTab 导航项渲染安全的新页签原生链接 | AI应用直接打开独立工作台首页 | 2026-10-23 AI应用入口 | 上游支持新页签导航时迁出 |
-| `.env.example` | 增加 EXT_STUDIO_UPSTREAM_URL、EXT_CHAT_UPSTREAM_URL 与 EXT_WORKSPACE_UPSTREAM_URL 配置示例 | 应用中心与 AI 对话代理独立应用服务 | 2026-10-15 Studio 接入 | 长期保留 |
-| `web/rsbuild.config.ts` | 将 /apps/studio、/apps/workspace 与旧 /apps/lobehub 代理至后端文档入口 | 本地开发保持账号与应用 API 同源 | 2026-10-15 Studio 接入 | 长期保留 |
-| `relay/common/relay_info.go` | 识别已验证 Studio 会话，复用 Playground 的无 API Token 额度路径 | 保留主站用户/订阅结算，避免创建额外 API Key；标记只由扩展鉴权链设置 | 2026-10-15 Studio 接入 | 上游提供会话 relay 扩展点后迁出 |
+| `.env.example` | 增加 EXT_STUDIO_UPSTREAM_URL、EXT_SITES_UPSTREAM_URL、EXT_CHAT_UPSTREAM_URL 与 EXT_WORKSPACE_UPSTREAM_URL 配置示例 | 应用中心与 AI 对话代理独立应用服务 | 2026-10-15 Studio 接入 | 长期保留 |
+| `web/rsbuild.config.ts` | 将 /apps/studio、/apps/sites、/apps/workspace 与旧 /apps/lobehub 代理至后端文档入口 | 本地开发保持账号与应用 API 同源 | 2026-10-15 Studio 接入 | 长期保留 |
+| `relay/common/relay_info.go` | 识别已验证 Studio 与建站（Sites）会话，复用 Playground 的无 API Token 额度路径 | 保留主站用户/订阅结算，避免创建额外 API Key；标记只由扩展鉴权链设置 | 2026-10-15 Studio 接入 | 上游提供会话 relay 扩展点后迁出 |
 
 ## 12. 待决事项
 

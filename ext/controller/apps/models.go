@@ -42,6 +42,36 @@ func StudioModels(c *gin.Context) {
 	common.ApiSuccess(c, result)
 }
 
+// SitesModels returns host-authorized models usable by the AI website builder
+// (text generation for Structured Outputs and image generation for site media).
+func SitesModels(c *gin.Context) {
+	user, err := model.GetUserCache(c.GetInt("id"))
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
+	allowed := service.GetGroupsEnabledModels([]string{user.Group})
+	pricing := model.GetPricing()
+	endpointMap := model.GetSupportedEndpointMap()
+	result := make([]StudioModel, 0, len(allowed))
+	for _, item := range pricing {
+		if !slices.Contains(allowed, item.ModelName) {
+			continue
+		}
+		paths := []string{}
+		for _, endpoint := range item.SupportedEndpointTypes {
+			if info, ok := endpointMap[string(endpoint)]; ok && info.Method == "POST" {
+				paths = append(paths, info.Path)
+			}
+		}
+		if !slices.Contains(paths, "/v1/chat/completions") && !slices.Contains(paths, "/v1/responses") && !slices.Contains(paths, "/v1/images/generations") {
+			continue
+		}
+		result = append(result, StudioModel{ID: item.ModelName, Description: item.Description, Endpoints: item.SupportedEndpointTypes, EndpointPaths: paths})
+	}
+	common.ApiSuccess(c, result)
+}
+
 // ChatModels uses the marketplace's enabled models and account group permissions.
 // Return concrete groups so selection and execution always use the same route.
 func ChatModels(c *gin.Context) {

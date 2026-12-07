@@ -59,6 +59,8 @@ import { Route as AuthenticatedUsersIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedWalletIndexRouteImport } from './routes/_authenticated/wallet/index'
 import { Route as PricingModelIdIndexRouteImport } from './routes/pricing/$modelId/index'
 import { Route as AuthenticatedAppsChatIndexRouteImport } from './routes/_authenticated/apps/chat/index'
+import { Route as AuthenticatedAppsSitesIndexRouteImport } from './routes/_authenticated/apps/sites/index'
+import { Route as AuthenticatedAppsSitesSplatRouteImport } from './routes/_authenticated/apps/sites/$'
 import { Route as AuthenticatedAppsStudioIndexRouteImport } from './routes/_authenticated/apps/studio/index'
 import { Route as AuthenticatedAppsWorkspaceIndexRouteImport } from './routes/_authenticated/apps/workspace/index'
 import { Route as AuthenticatedAppsWorkspaceSplatRouteImport } from './routes/_authenticated/apps/workspace/$'
@@ -351,6 +353,18 @@ const AuthenticatedAppsChatIndexRoute =
     path: '/apps/chat/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAppsSitesIndexRoute =
+  AuthenticatedAppsSitesIndexRouteImport.update({
+    id: '/apps/sites/',
+    path: '/apps/sites/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAppsSitesSplatRoute =
+  AuthenticatedAppsSitesSplatRouteImport.update({
+    id: '/apps/sites/$',
+    path: '/apps/sites/$',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAppsStudioIndexRoute =
   AuthenticatedAppsStudioIndexRouteImport.update({
     id: '/apps/studio/',
@@ -532,6 +546,7 @@ export interface FileRoutesByFullPath {
   '/users/': typeof AuthenticatedUsersIndexRoute
   '/wallet/': typeof AuthenticatedWalletIndexRoute
   '/pricing/$modelId/': typeof PricingModelIdIndexRoute
+  '/apps/sites/$': typeof AuthenticatedAppsSitesSplatRoute
   '/apps/workspace/$': typeof AuthenticatedAppsWorkspaceSplatRoute
   '/system-settings/auth/$section': typeof AuthenticatedSystemSettingsAuthSectionRoute
   '/system-settings/billing/$section': typeof AuthenticatedSystemSettingsBillingSectionRoute
@@ -542,6 +557,7 @@ export interface FileRoutesByFullPath {
   '/system-settings/security/$section': typeof AuthenticatedSystemSettingsSecuritySectionRoute
   '/system-settings/site/$section': typeof AuthenticatedSystemSettingsSiteSectionRoute
   '/apps/chat/': typeof AuthenticatedAppsChatIndexRoute
+  '/apps/sites/': typeof AuthenticatedAppsSitesIndexRoute
   '/apps/studio/': typeof AuthenticatedAppsStudioIndexRoute
   '/apps/workspace/': typeof AuthenticatedAppsWorkspaceIndexRoute
   '/ext/assets/': typeof AuthenticatedExtAssetsIndexRoute
@@ -603,6 +619,7 @@ export interface FileRoutesByTo {
   '/users': typeof AuthenticatedUsersIndexRoute
   '/wallet': typeof AuthenticatedWalletIndexRoute
   '/pricing/$modelId': typeof PricingModelIdIndexRoute
+  '/apps/sites/$': typeof AuthenticatedAppsSitesSplatRoute
   '/apps/workspace/$': typeof AuthenticatedAppsWorkspaceSplatRoute
   '/system-settings/auth/$section': typeof AuthenticatedSystemSettingsAuthSectionRoute
   '/system-settings/billing/$section': typeof AuthenticatedSystemSettingsBillingSectionRoute
@@ -613,6 +630,7 @@ export interface FileRoutesByTo {
   '/system-settings/security/$section': typeof AuthenticatedSystemSettingsSecuritySectionRoute
   '/system-settings/site/$section': typeof AuthenticatedSystemSettingsSiteSectionRoute
   '/apps/chat': typeof AuthenticatedAppsChatIndexRoute
+  '/apps/sites': typeof AuthenticatedAppsSitesIndexRoute
   '/apps/studio': typeof AuthenticatedAppsStudioIndexRoute
   '/apps/workspace': typeof AuthenticatedAppsWorkspaceIndexRoute
   '/ext/assets': typeof AuthenticatedExtAssetsIndexRoute
@@ -678,6 +696,7 @@ export interface FileRoutesById {
   '/_authenticated/users/': typeof AuthenticatedUsersIndexRoute
   '/_authenticated/wallet/': typeof AuthenticatedWalletIndexRoute
   '/pricing/$modelId/': typeof PricingModelIdIndexRoute
+  '/_authenticated/apps/sites/$': typeof AuthenticatedAppsSitesSplatRoute
   '/_authenticated/apps/workspace/$': typeof AuthenticatedAppsWorkspaceSplatRoute
   '/_authenticated/system-settings/auth/$section': typeof AuthenticatedSystemSettingsAuthSectionRoute
   '/_authenticated/system-settings/billing/$section': typeof AuthenticatedSystemSettingsBillingSectionRoute
@@ -688,6 +707,7 @@ export interface FileRoutesById {
   '/_authenticated/system-settings/security/$section': typeof AuthenticatedSystemSettingsSecuritySectionRoute
   '/_authenticated/system-settings/site/$section': typeof AuthenticatedSystemSettingsSiteSectionRoute
   '/_authenticated/apps/chat/': typeof AuthenticatedAppsChatIndexRoute
+  '/_authenticated/apps/sites/': typeof AuthenticatedAppsSitesIndexRoute
   '/_authenticated/apps/studio/': typeof AuthenticatedAppsStudioIndexRoute
   '/_authenticated/apps/workspace/': typeof AuthenticatedAppsWorkspaceIndexRoute
   '/_authenticated/ext/assets/': typeof AuthenticatedExtAssetsIndexRoute
@@ -752,6 +772,7 @@ export interface FileRouteTypes {
     | '/users/'
     | '/wallet/'
     | '/pricing/$modelId/'
+    | '/apps/sites/$'
     | '/apps/workspace/$'
     | '/system-settings/auth/$section'
     | '/system-settings/billing/$section'
@@ -762,6 +783,7 @@ export interface FileRouteTypes {
     | '/system-settings/security/$section'
     | '/system-settings/site/$section'
     | '/apps/chat/'
+    | '/apps/sites/'
     | '/apps/studio/'
     | '/apps/workspace/'
     | '/ext/assets/'
@@ -823,6 +845,7 @@ export interface FileRouteTypes {
     | '/users'
     | '/wallet'
     | '/pricing/$modelId'
+    | '/apps/sites/$'
     | '/apps/workspace/$'
     | '/system-settings/auth/$section'
     | '/system-settings/billing/$section'
@@ -833,6 +856,7 @@ export interface FileRouteTypes {
     | '/system-settings/security/$section'
     | '/system-settings/site/$section'
     | '/apps/chat'
+    | '/apps/sites'
     | '/apps/studio'
     | '/apps/workspace'
     | '/ext/assets'
@@ -897,6 +921,7 @@ export interface FileRouteTypes {
     | '/_authenticated/users/'
     | '/_authenticated/wallet/'
     | '/pricing/$modelId/'
+    | '/_authenticated/apps/sites/$'
     | '/_authenticated/apps/workspace/$'
     | '/_authenticated/system-settings/auth/$section'
     | '/_authenticated/system-settings/billing/$section'
@@ -907,6 +932,7 @@ export interface FileRouteTypes {
     | '/_authenticated/system-settings/security/$section'
     | '/_authenticated/system-settings/site/$section'
     | '/_authenticated/apps/chat/'
+    | '/_authenticated/apps/sites/'
     | '/_authenticated/apps/studio/'
     | '/_authenticated/apps/workspace/'
     | '/_authenticated/ext/assets/'
@@ -1293,6 +1319,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppsChatIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/apps/sites/': {
+      id: '/_authenticated/apps/sites/'
+      path: '/apps/sites'
+      fullPath: '/apps/sites/'
+      preLoaderRoute: typeof AuthenticatedAppsSitesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/apps/sites/$': {
+      id: '/_authenticated/apps/sites/$'
+      path: '/apps/sites/$'
+      fullPath: '/apps/sites/$'
+      preLoaderRoute: typeof AuthenticatedAppsSitesSplatRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/apps/studio/': {
       id: '/_authenticated/apps/studio/'
       path: '/apps/studio'
@@ -1564,8 +1604,10 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedUsageLogsIndexRoute: typeof AuthenticatedUsageLogsIndexRoute
   AuthenticatedUsersIndexRoute: typeof AuthenticatedUsersIndexRoute
   AuthenticatedWalletIndexRoute: typeof AuthenticatedWalletIndexRoute
+  AuthenticatedAppsSitesSplatRoute: typeof AuthenticatedAppsSitesSplatRoute
   AuthenticatedAppsWorkspaceSplatRoute: typeof AuthenticatedAppsWorkspaceSplatRoute
   AuthenticatedAppsChatIndexRoute: typeof AuthenticatedAppsChatIndexRoute
+  AuthenticatedAppsSitesIndexRoute: typeof AuthenticatedAppsSitesIndexRoute
   AuthenticatedAppsStudioIndexRoute: typeof AuthenticatedAppsStudioIndexRoute
   AuthenticatedAppsWorkspaceIndexRoute: typeof AuthenticatedAppsWorkspaceIndexRoute
   AuthenticatedExtAssetsIndexRoute: typeof AuthenticatedExtAssetsIndexRoute
@@ -1601,8 +1643,10 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedUsageLogsIndexRoute: AuthenticatedUsageLogsIndexRoute,
   AuthenticatedUsersIndexRoute: AuthenticatedUsersIndexRoute,
   AuthenticatedWalletIndexRoute: AuthenticatedWalletIndexRoute,
+  AuthenticatedAppsSitesSplatRoute: AuthenticatedAppsSitesSplatRoute,
   AuthenticatedAppsWorkspaceSplatRoute: AuthenticatedAppsWorkspaceSplatRoute,
   AuthenticatedAppsChatIndexRoute: AuthenticatedAppsChatIndexRoute,
+  AuthenticatedAppsSitesIndexRoute: AuthenticatedAppsSitesIndexRoute,
   AuthenticatedAppsStudioIndexRoute: AuthenticatedAppsStudioIndexRoute,
   AuthenticatedAppsWorkspaceIndexRoute: AuthenticatedAppsWorkspaceIndexRoute,
   AuthenticatedExtAssetsIndexRoute: AuthenticatedExtAssetsIndexRoute,

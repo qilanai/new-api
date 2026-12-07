@@ -33,6 +33,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { api } from '@/lib/api'
 import { Route as ChatRoute } from '@/routes/_authenticated/apps/chat/index'
 import { Route as AppsRoute } from '@/routes/_authenticated/apps/index'
+import { Route as SitesNestedRoute } from '@/routes/_authenticated/apps/sites/$'
+import { Route as SitesRoute } from '@/routes/_authenticated/apps/sites/index'
 import { Route as StudioRoute } from '@/routes/_authenticated/apps/studio/index'
 import { Route as WorkspaceNestedRoute } from '@/routes/_authenticated/apps/workspace/$'
 import { Route as WorkspaceRoute } from '@/routes/_authenticated/apps/workspace/index'
@@ -87,6 +89,16 @@ async function openWorkspace(path: string) {
     path: '/apps/studio',
     component: StudioRoute.options.component,
   })
+  const sites = createRoute({
+    getParentRoute: () => authenticated,
+    path: '/apps/sites',
+    component: SitesRoute.options.component,
+  })
+  const sitesNested = createRoute({
+    getParentRoute: () => authenticated,
+    path: '/apps/sites/$',
+    component: SitesNestedRoute.options.component,
+  })
   const workspace = createRoute({
     getParentRoute: () => authenticated,
     path: '/apps/workspace',
@@ -108,6 +120,8 @@ async function openWorkspace(path: string) {
         apps,
         chat,
         studio,
+        sites,
+        sitesNested,
         workspace,
         workspaceNested,
       ]),
@@ -243,6 +257,9 @@ it.each([
   '/apps/workspace',
   '/apps/workspace/',
   '/apps/workspace/chat?conversation=saved',
+  '/apps/sites',
+  '/apps/sites/',
+  '/apps/sites/editor/site_123',
 ])(
   'hands a logged-in return to %s to the standalone app instead of a console 404',
   async (destination) => {
@@ -250,9 +267,31 @@ it.each([
     await router.navigate({ href: destination, replace: true })
     expect(await screen.findByText('Loading...')).toBeVisible()
     expect(screen.queryByText('Not Found')).not.toBeInTheDocument()
-    expect(router.state.location.href).toContain('/apps/workspace')
+    const expectedPrefix = destination.startsWith('/apps/sites')
+      ? '/apps/sites'
+      : '/apps/workspace'
+    expect(router.state.location.href).toContain(expectedPrefix)
   }
 )
+
+it('opens Website Builder in a new tab when backend reports preview availability', async () => {
+  vi.mocked(api.get).mockResolvedValue({
+    data: {
+      success: true,
+      data: [
+        { id: 'chat', availability: 'available' },
+        { id: 'studio', availability: 'preview' },
+        { id: 'sites', availability: 'preview' },
+      ],
+    },
+  })
+  await openWorkspace('/apps')
+  const sitesLink = await screen.findByRole('link', { name: 'Open' })
+  expect(sitesLink).toHaveAttribute('href', '/apps/sites')
+  expect(sitesLink).toHaveAttribute('target', '_blank')
+  expect(sitesLink).toHaveAttribute('rel', 'noopener noreferrer')
+  expect(screen.getAllByText('Shared account & quota')).toHaveLength(3)
+})
 
 it('keeps the standalone destination when an anonymous client navigation requires login', async () => {
   useAuthStore.getState().auth.reset('complete')

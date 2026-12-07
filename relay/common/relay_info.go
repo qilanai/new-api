@@ -674,7 +674,7 @@ func genBaseRelayInfo(c *gin.Context, request dto.Request) *RelayInfo {
 		info.RelayMode = c.GetInt("relay_mode")
 	}
 
-	if c.GetBool("ext_studio_session") {
+	if c.GetBool("ext_studio_session") || c.GetBool("ext_sites_session") {
 		info.IsPlayground = true
 	}
 	if strings.HasPrefix(c.Request.URL.Path, "/pg") {

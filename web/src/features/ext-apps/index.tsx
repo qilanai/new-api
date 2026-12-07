@@ -227,8 +227,9 @@ export function ApplicationCenter() {
             {applications.data.map((app) => {
               const isChat = app.id === 'chat'
               const isStudio = app.id === 'studio'
+              const isSites = app.id === 'sites'
               const canOpen =
-                (isChat || isStudio) &&
+                (isChat || isStudio || isSites) &&
                 (app.availability === 'available' ||
                   app.availability === 'preview')
 
@@ -242,7 +243,9 @@ export function ApplicationCenter() {
                 t('Visual Editing'),
                 t('One-Click Publish'),
               ]
-              let footerNote = t('In development')
+              let footerNote = canOpen
+                ? t('Shared account & quota')
+                : t('In development')
 
               if (isChat) {
                 title = t('AI Chat')
@@ -390,6 +393,29 @@ export function ApplicationCenter() {
                         }
                       >
                         {t('Open Studio')}
+                        <HugeiconsIcon
+                          icon={ArrowUpRight01Icon}
+                          aria-hidden='true'
+                          data-icon='inline-end'
+                        />
+                      </Button>
+                    )}
+                    {isSites && canOpen && (
+                      <Button
+                        size='default'
+                        className='translate-none! rounded-md px-3.5 after:absolute after:inset-0 sm:gap-2'
+                        title={t('Open in new tab')}
+                        role='link'
+                        render={
+                          <Link
+                            to='/apps/sites'
+                            reloadDocument
+                            target='_blank'
+                            rel='noopener noreferrer'
+                          />
+                        }
+                      >
+                        {t('Open')}
                         <HugeiconsIcon
                           icon={ArrowUpRight01Icon}
                           aria-hidden='true'

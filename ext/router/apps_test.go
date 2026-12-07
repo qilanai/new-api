@@ -114,7 +114,7 @@ func TestApplicationsRequireLiveBrowserSession(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			f := setupApps(t)
 			token := tc.mutate(t, f)
-			for _, path := range []string{"/api/ext/apps", "/api/ext/apps/studio/bootstrap", "/api/ext/apps/studio/models", "/api/ext/apps/chat/bootstrap", "/api/ext/apps/chat/models", "/api/ext/apps/chat/catalog", "/api/ext/apps/chat/relay/v1/models"} {
+			for _, path := range []string{"/api/ext/apps", "/api/ext/apps/studio/bootstrap", "/api/ext/apps/studio/models", "/api/ext/apps/sites/bootstrap", "/api/ext/apps/sites/models", "/api/ext/apps/sites/catalog", "/api/ext/apps/chat/bootstrap", "/api/ext/apps/chat/models", "/api/ext/apps/chat/catalog", "/api/ext/apps/chat/relay/v1/models"} {
 				response := f.request(path, token)
 				assert.Contains(t, []int{http.StatusUnauthorized, http.StatusForbidden}, response.Code, path)
 				assert.NotContains(t, response.Body.String(), "model_catalog")
@@ -132,6 +132,15 @@ func TestApplicationsExposeHonestAvailabilityAndCurrentIdentity(t *testing.T) {
 	response = f.request("/api/ext/apps/studio/bootstrap?user_id=999", f.token)
 	require.Equal(t, http.StatusOK, response.Code)
 	assert.JSONEq(t, fmt.Sprintf(`{"success":true,"message":"","data":{"user_id":%d,"username":"studio-user"}}`, f.user.Id), response.Body.String())
+
+	response = f.request("/api/ext/apps/sites/bootstrap?user_id=999", f.token)
+	require.Equal(t, http.StatusOK, response.Code)
+	assert.JSONEq(t, fmt.Sprintf(`{"success":true,"message":"","data":{"user_id":%d,"username":"studio-user","group":"default"}}`, f.user.Id), response.Body.String())
+
+	t.Setenv("EXT_SITES_UPSTREAM_URL", "http://127.0.0.1:3103")
+	response = f.request("/api/ext/apps", f.token)
+	require.Equal(t, http.StatusOK, response.Code)
+	assert.JSONEq(t, `{"success":true,"message":"","data":[{"id":"chat","availability":"available"},{"id":"studio","availability":"preview"},{"id":"sites","availability":"preview"}]}`, response.Body.String())
 
 	response = f.request("/api/ext/apps/chat/bootstrap?user_id=999", f.token)
 	require.Equal(t, http.StatusOK, response.Code)
@@ -283,4 +292,48 @@ func TestLegacyChatDocumentsRedirectToWorkspace(t *testing.T) {
 		assert.Equal(t, http.StatusTemporaryRedirect, response.Code)
 		assert.Equal(t, tc.to, response.Header().Get("Location"))
 	}
+}
+
+func TestSitesDocumentProxyAndMissingConfig(t *testing.T) {
+	t.Run("unconfigured returns 503 no-store", func(t *testing.T) {
+		t.Setenv("EXT_SITES_UPSTREAM_URL", "")
+		engine := gin.New()
+		registerSitesDocument(engine)
+		response := httptest.NewRecorder()
+		engine.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/apps/sites/", nil))
+		assert.Equal(t, http.StatusServiceUnavailable, response.Code)
+		assert.Contains(t, response.Body.String(), "Website Builder")
+		assert.Equal(t, "no-store", response.Header().Get("Cache-Control"))
+	})
+
+	t.Run("configured proxies fixed target and preserves methods and query", func(t *testing.T) {
+		upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			assert.NotEqual(t, "attacker.example", r.Header.Get("X-Forwarded-Host"))
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(fmt.Sprintf(`{"method":%q,"path":%q,"query":%q}`, r.Method, r.URL.Path, r.URL.RawQuery)))
+		}))
+		defer upstream.Close()
+		t.Setenv("EXT_SITES_UPSTREAM_URL", upstream.URL)
+		engine := gin.New()
+		registerSitesDocument(engine)
+
+		rootReq := httptest.NewRequest(http.MethodGet, "/apps/sites?tab=domains", nil)
+		rootCtx, rootCancel := context.WithCancel(rootReq.Context())
+		defer rootCancel()
+		rootReq = rootReq.WithContext(rootCtx)
+		rootResp := httptest.NewRecorder()
+		engine.ServeHTTP(rootResp, rootReq)
+		assert.Equal(t, http.StatusOK, rootResp.Code)
+		assert.JSONEq(t, `{"method":"GET","path":"/apps/sites","query":"tab=domains"}`, rootResp.Body.String())
+
+		request := httptest.NewRequest(http.MethodPost, "/apps/sites/api/sites", nil)
+		ctx, cancel := context.WithCancel(request.Context())
+		defer cancel()
+		request = request.WithContext(ctx)
+		request.Header.Set("X-Forwarded-Host", "attacker.example")
+		response := httptest.NewRecorder()
+		engine.ServeHTTP(response, request)
+		assert.Equal(t, http.StatusOK, response.Code)
+		assert.JSONEq(t, `{"method":"POST","path":"/apps/sites/api/sites","query":""}`, response.Body.String())
+	})
 }

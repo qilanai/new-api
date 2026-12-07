@@ -24,6 +24,7 @@ export default defineConfig(({ envMode }) => {
         '/mj',
         '/pg',
         '/apps/studio',
+        '/apps/sites',
         '/apps/lobehub',
         '/apps/workspace',
       ] as const

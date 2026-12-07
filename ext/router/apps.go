@@ -22,6 +22,8 @@ func SetExtRouter(router *gin.Engine) {
 	registerAssetRoutes(assetAPI)
 	registerStudioDocument(router)
 	registerStudioRelay(router)
+	registerSitesDocument(router)
+	registerSitesRelay(router)
 	registerWorkspaceDocument(router)
 	registerChatRelay(router)
 	appRoutes := router.Group("/api/ext/apps")
@@ -32,6 +34,9 @@ func SetExtRouter(router *gin.Engine) {
 	// advertise verified Studio operations or provide an execution endpoint.
 	appRoutes.GET("/studio/models", controller.GetUserModels)
 	appRoutes.GET("/studio/catalog", apps.StudioModels)
+	appRoutes.GET("/sites/bootstrap", apps.SitesBootstrap)
+	appRoutes.GET("/sites/models", controller.GetUserModels)
+	appRoutes.GET("/sites/catalog", apps.SitesModels)
 	appRoutes.GET("/chat/bootstrap", apps.ChatBootstrap)
 	appRoutes.GET("/chat/models", controller.GetUserModels)
 	appRoutes.GET("/chat/catalog", apps.ChatModels)
