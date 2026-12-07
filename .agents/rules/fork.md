@@ -214,7 +214,6 @@ B 类改动每触碰一个上游文件（`ext/`、`web/src/features/ext-*`、`we
 | `web/src/hooks/use-sidebar-data.ts` | 聊天分组导航项由 `ext-apps/navigation` 提供（统一 AI应用入口），移除旧游乐场与旧聊天菜单 | 在主导航统一承接应用中心与内嵌 LobeHub | 2026-10-14 原生应用 | 上游提供独立导航注册点时迁出 |
 | `web/src/components/layout/types.ts` | NavLink 增加可选 newTab 配置 | 独立工作台从主站新页签打开 | 2026-10-23 AI应用入口 | 上游支持新页签导航时迁出 |
 | `web/src/components/layout/components/nav-group.tsx` | newTab 导航项渲染安全的新页签原生链接 | AI应用直接打开独立工作台首页 | 2026-10-23 AI应用入口 | 上游支持新页签导航时迁出 |
-| `web/src/components/layout/lib/sidebar-view-registry.ts` | 使用顶层 type import 满足 lint；应用中心沿用主导航，不注册独立侧栏视图 | 应用列表直接展示于控制台内容区 | 2026-10-15 应用中心导航 | 上游修正类型导入后迁出 |
 | `.env.example` | 增加 EXT_STUDIO_UPSTREAM_URL、EXT_CHAT_UPSTREAM_URL 与 EXT_WORKSPACE_UPSTREAM_URL 配置示例 | 应用中心与 AI 对话代理独立应用服务 | 2026-10-15 Studio 接入 | 长期保留 |
 | `web/rsbuild.config.ts` | 将 /apps/studio、/apps/workspace 与旧 /apps/lobehub 代理至后端文档入口 | 本地开发保持账号与应用 API 同源 | 2026-10-15 Studio 接入 | 长期保留 |
 | `relay/common/relay_info.go` | 识别已验证 Studio 会话，复用 Playground 的无 API Token 额度路径 | 保留主站用户/订阅结算，避免创建额外 API Key；标记只由扩展鉴权链设置 | 2026-10-15 Studio 接入 | 上游提供会话 relay 扩展点后迁出 |
@@ -234,3 +233,4 @@ B 类改动每触碰一个上游文件（`ext/`、`web/src/features/ext-*`、`we
 - **2026-10-14**：增加登记表核对、临时 worktree 合并试跑及 fork CI；修正规范中尚未落地的后端入口说明，明确 GitHub 定时任务的默认分支条件。
 
 - **2026-10-14**：同步上游 main `7de10f2c6`（31 个提交，含 `v1.0.0-rc.44`），合并提交 `96759cb2d`；七份 locale 按键合并，保留每种语言 179 个 fork 键。三模块 vet/build/test、前端 typecheck/build 与 2262 个测试通过；SQLite 3.50.4 / MySQL 5.7.44 / PostgreSQL 15.19 新建及 rc.44 升级验证通过，ClickHouse 25.8.33.6 日志导出通过。现有格式、lint、版权门禁未全绿；已推送 main、develop 与 feat/ext-fork-maintenance 至 origin。
+- **2026-12-07**：同步上游 main `6e40d9a63`（206 个提交，含 `v1.0.0-rc.52` 及后续 9 个提交）；七份 locale 递归三方合并后执行 `i18n:sync`，保留每种语言 257 个 fork 键（0 缺失、0 多余键）；`web/src/components/layout/lib/sidebar-view-registry.ts` 上游已移除未用导入，fork 差异清零并从 §11 迁出；合并 `use-sidebar-data.ts` 新增的 `SidebarBadges` 与 `ext-apps/navigation`；重新生成 `web/src/routeTree.gen.ts`。四模块（主模块、`relaykit`、`tokenkit`、`pluginkit`）编译与 `go vet`、`ext` 测试、前端 `rsbuild build` / `tsc` / 关键 Vitest 测试通过。
